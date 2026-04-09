@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>adyaa.tech — AI Prompt Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;
+  --surface:#111118;
+  --surface2:#18181f;
+  --border:#ffffff12;
+  --border2:#ffffff1e;
+  --accent:#a78bfa;
+  --accent2:#7c3aed;
+  --accent3:#c4b5fd;
+  --text:#f1f0ff;
+  --muted:#8b8aa8;
+  --muted2:#5a5978;
+  --green:#34d399;
+  --amber:#fbbf24;
+  --pink:#f472b6;
+  --blue:#60a5fa;
+  --red:#f87171;
+  --radius:14px;
+  --radius-sm:8px;
+  --font-display:'Syne',sans-serif;
+  --font-body:'DM Sans',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4{font-family:var(--font-display)}
+
+/* NOISE OVERLAY */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.5}
+
+/* GLOW BG */
+.glow-orb{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0}
+.glow-1{width:600px;height:600px;background:radial-gradient(circle,#7c3aed22,transparent 70%);top:-200px;left:-100px}
+.glow-2{width:400px;height:400px;background:radial-gradient(circle,#a78bfa11,transparent 70%);bottom:0;right:-100px}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:100;backdrop-filter:blur(20px);background:#0a0a0f99;border-bottom:1px solid var(--border);padding:0 1.5rem}
+.header-inner{max-width:1200px;margin:0 auto;height:60px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:var(--font-display);font-size:1.2rem;font-weight:800;background:linear-gradient(135deg,#a78bfa,#c4b5fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-0.5px}
+.logo span{-webkit-text-fill-color:#ffffff44;font-weight:400}
+.header-actions{display:flex;gap:8px;align-items:center}
+.btn{font-family:var(--font-body);font-size:13px;font-weight:500;padding:7px 16px;border-radius:8px;border:none;cursor:pointer;transition:all .2s}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface2);color:var(--text);border-color:var(--border2)}
+.btn-accent{background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border:none;box-shadow:0 0 20px #7c3aed44}
+.btn-accent:hover{opacity:.9;transform:translateY(-1px)}
+.btn-danger{background:#ef444422;color:var(--red);border:1px solid #ef444433}
+.btn-danger:hover{background:#ef444433}
+.btn-sm{padding:5px 12px;font-size:12px}
+
+/* MAIN */
+main{position:relative;z-index:1;max-width:1200px;margin:0 auto;padding:2rem 1.5rem}
+
+/* HERO */
+.hero{text-align:center;padding:3rem 0 2.5rem;position:relative}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border2);border-radius:100px;padding:5px 14px;font-size:12px;color:var(--accent3);margin-bottom:1.5rem;font-weight:500}
+.hero-tag .dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-size:clamp(2rem,5vw,3.5rem);font-weight:800;letter-spacing:-1.5px;line-height:1.1;margin-bottom:1rem}
+.hero h1 .grad{background:linear-gradient(135deg,#a78bfa 0%,#c4b5fd 40%,#f9a8d4 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--muted);font-size:1rem;max-width:480px;margin:0 auto 2rem;line-height:1.7}
+.stats-row{display:flex;gap:2rem;justify-content:center;flex-wrap:wrap}
+.stat{text-align:center}
+.stat-num{font-family:var(--font-display);font-size:1.5rem;font-weight:700;color:var(--text)}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* SEARCH & FILTERS */
+.controls{margin:2rem 0 1.5rem;display:flex;flex-direction:column;gap:12px}
+.search-wrap{position:relative}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--muted)}
+.search-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px 12px 44px;font-family:var(--font-body);font-size:14px;color:var(--text);outline:none;transition:border .2s}
+.search-input::placeholder{color:var(--muted2)}
+.search-input:focus{border-color:var(--accent2)}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filter-label{font-size:12px;color:var(--muted);margin-right:4px}
+.filter-chip{background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:6px 14px;font-size:12px;color:var(--muted);cursor:pointer;transition:all .2s;font-family:var(--font-body);font-weight:500}
+.filter-chip:hover,.filter-chip.active{background:var(--accent2);border-color:var(--accent2);color:#fff}
+.sort-select{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:12px;color:var(--muted);font-family:var(--font-body);cursor:pointer;outline:none;margin-left:auto}
+.sort-select:focus{border-color:var(--accent2)}
+
+/* GRID */
+.section-label{font-size:13px;color:var(--muted);margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between}
+.prompts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+
+/* CARD */
+.prompt-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:all .25s;position:relative;group:true}
+.prompt-card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 12px 40px #00000066}
+.prompt-card.featured{border-color:#7c3aed55;box-shadow:0 0 20px #7c3aed22}
+.card-thumb{width:100%;aspect-ratio:16/9;position:relative;background:linear-gradient(135deg,var(--surface2),#1e1b2e);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.card-thumb-emoji{font-size:2.5rem;filter:grayscale(0);animation:none}
+.card-thumb-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,var(--surface))}
+.card-badges{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:10px;font-weight:600;padding:3px 9px;border-radius:100px;font-family:var(--font-display);letter-spacing:.3px;text-transform:uppercase}
+.badge-cat{background:#7c3aed33;color:var(--accent3);border:1px solid #7c3aed44}
+.badge-feat{background:#f59e0b33;color:#fbbf24;border:1px solid #f59e0b44}
+.badge-new{background:#10b98133;color:var(--green);border:1px solid #10b98144}
+.card-body{padding:14px}
+.card-title{font-family:var(--font-display);font-size:.95rem;font-weight:700;line-height:1.3;margin-bottom:6px;color:var(--text)}
+.card-desc{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px}
+.card-meta{display:flex;align-items:center;justify-content:space-between}
+.card-date{font-size:11px;color:var(--muted2)}
+.card-uses{font-size:11px;color:var(--muted2);display:flex;align-items:center;gap:4px}
+.card-lock{position:absolute;bottom:10px;right:10px;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;padding:4px 8px;font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.card-video{font-size:11px;color:var(--accent3);margin-bottom:8px;display:flex;align-items:center;gap:4px;opacity:.8}
+
+/* MODAL OVERLAY */
+.modal-overlay{position:fixed;inset:0;background:#00000099;backdrop-filter:blur(8px);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:2rem;max-width:480px;width:100%;position:relative;animation:slideUp .25s}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-close{position:absolute;top:16px;right:16px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font-size:14px;transition:all .2s}
+.modal-close:hover{color:var(--text);border-color:var(--border2)}
+.modal-title{font-family:var(--font-display);font-size:1.2rem;font-weight:700;margin-bottom:.4rem}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:1.5rem;line-height:1.6}
+.modal-input{width:100%;background:var(--bg);border:1px solid var(--border2);border-radius:10px;padding:12px 16px;font-family:var(--font-body);font-size:14px;color:var(--text);outline:none;transition:border .2s;margin-bottom:12px}
+.modal-input:focus{border-color:var(--accent)}
+.modal-input::placeholder{color:var(--muted2)}
+.prompt-box{background:var(--bg);border:1px solid var(--border2);border-radius:12px;padding:1.25rem;font-size:13px;color:var(--accent3);line-height:1.7;font-family:'DM Sans',monospace;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow-y:auto;margin-bottom:1rem}
+.copy-btn{width:100%;background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border:none;border-radius:10px;padding:12px;font-family:var(--font-display);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+.copy-btn:hover{opacity:.9}
+.copy-btn.copied{background:linear-gradient(135deg,#059669,#34d399)}
+.modal-insta{font-size:11px;text-align:center;color:var(--muted2);margin-top:.75rem}
+
+/* ADMIN PANEL */
+.admin-panel{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:1.5rem;margin-top:2rem}
+.admin-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.admin-title{font-family:var(--font-display);font-size:1rem;font-weight:700;display:flex;align-items:center;gap:8px;color:var(--text)}
+.admin-badge{background:#7c3aed33;color:var(--accent3);border:1px solid #7c3aed33;border-radius:100px;font-size:10px;padding:2px 8px;font-weight:600}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.form-grid{grid-template-columns:1fr}}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:12px;color:var(--muted);font-weight:500}
+.form-input,.form-select,.form-textarea{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-family:var(--font-body);font-size:13px;color:var(--text);outline:none;transition:border .2s;width:100%}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent2)}
+.form-input::placeholder,.form-textarea::placeholder{color:var(--muted2)}
+.form-textarea{resize:vertical;min-height:80px;line-height:1.6}
+.form-select option{background:var(--surface)}
+.checkbox-wrap{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer}
+.checkbox-wrap input{accent-color:var(--accent2);width:15px;height:15px}
+.admin-list{margin-top:1.5rem;border-top:1px solid var(--border);padding-top:1.25rem}
+.admin-list-title{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.admin-item{display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;transition:border .2s}
+.admin-item:hover{border-color:var(--border2)}
+.admin-item-emoji{font-size:1.2rem;flex-shrink:0}
+.admin-item-info{flex:1;min-width:0}
+.admin-item-title{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-item-meta{font-size:11px;color:var(--muted);margin-top:1px}
+.admin-item-actions{display:flex;gap:6px;flex-shrink:0}
+.icon-btn{background:transparent;border:1px solid var(--border);border-radius:6px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);font-size:13px;transition:all .2s}
+.icon-btn:hover{border-color:var(--border2);color:var(--text)}
+.icon-btn.del:hover{border-color:#ef444444;color:var(--red);background:#ef444411}
+.icon-btn.feat:hover{border-color:#f59e0b44;color:var(--amber)}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:#1e1b2e;border:1px solid var(--border2);border-radius:100px;padding:10px 20px;font-size:13px;color:var(--accent3);z-index:300;animation:toastIn .3s;box-shadow:0 8px 30px #00000066;white-space:nowrap}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translateX(-50%)}}
+
+/* NAV TABS */
+.nav-tabs{display:flex;gap:4px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:4px;margin-bottom:2rem}
+.nav-tab{flex:1;padding:8px;text-align:center;border-radius:7px;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;color:var(--muted);border:none;background:transparent;font-family:var(--font-body)}
+.nav-tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 8px #00000055}
+
+/* EMPTY */
+.empty{text-align:center;padding:4rem 2rem;color:var(--muted)}
+.empty-icon{font-size:3rem;margin-bottom:1rem;opacity:.5}
+.empty h3{font-size:1rem;margin-bottom:.5rem;color:var(--text)}
+
+/* UNLOCKED NAME */
+.greeting{font-size:12px;color:var(--muted);text-align:center;margin-bottom:.5rem}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:1.5rem 0}
+
+@media(max-width:640px){.hero h1{font-size:2rem}.stats-row{gap:1.5rem}.prompts-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="glow-orb glow-1"></div>
+<div class="glow-orb glow-2"></div>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">adyaa<span>.</span>tech</div>
+    <div class="header-actions">
+      <button class="btn btn-ghost btn-sm" id="instaBtn">📸 @adyaa.tech</button>
+      <button class="btn btn-accent btn-sm" id="adminToggle">⚙ Creator</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- NAV -->
+  <div class="nav-tabs" id="navTabs">
+    <button class="nav-tab active" data-tab="library">Prompt Library</button>
+    <button class="nav-tab" data-tab="admin">Creator Dashboard</button>
+  </div>
+
+  <!-- LIBRARY TAB -->
+  <div id="tabLibrary">
+    <div class="hero">
+      <div class="hero-tag"><span class="dot"></span> Updated daily from @adyaa.tech reels</div>
+      <h1>Every <span class="grad">AI Prompt</span><br/>in one place</h1>
+      <p>Find the prompt from any video instantly. No DMs needed — just search, click, and copy.</p>
+      <div class="stats-row" id="statsRow">
+        <div class="stat"><div class="stat-num" id="statPrompts">0</div><div class="stat-lbl">Prompts</div></div>
+        <div class="stat"><div class="stat-num" id="statCats">0</div><div class="stat-lbl">Categories</div></div>
+        <div class="stat"><div class="stat-num" id="statUses">0</div><div class="stat-lbl">Times Used</div></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <svg class="search-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" id="searchInput" type="text" placeholder="Search by video title, category, or keyword..."/>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">Filter:</span>
+        <button class="filter-chip active" data-filter="all">All</button>
+        <button class="filter-chip" data-filter="featured">⭐ Featured</button>
+        <div id="catChips"></div>
+        <select class="sort-select" id="sortSelect">
+          <option value="newest">Newest First</option>
+          <option value="popular">Most Used</option>
+          <option value="az">A–Z</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="section-label">
+      <span id="countLabel">All prompts</span>
+    </div>
+
+    <div class="prompts-grid" id="promptsGrid"></div>
+    <div class="empty" id="emptyState" style="display:none">
+      <div class="empty-icon">🔍</div>
+      <h3>No prompts found</h3>
+      <p>Try a different search term or filter</p>
+    </div>
+  </div>
+
+  <!-- ADMIN TAB -->
+  <div id="tabAdmin" style="display:none">
+    <div class="admin-panel">
+      <div class="admin-header">
+        <div class="admin-title">
+          <span>🛠</span> Upload New Prompt
+          <span class="admin-badge">Creator Only</span>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Video / Reel Title *</label>
+          <input class="form-input" id="fVideoTitle" placeholder="e.g. ChatGPT Resume Reel"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category *</label>
+          <select class="form-select" id="fCategory">
+            <option value="">Select category</option>
+            <option>Productivity</option>
+            <option>Coding</option>
+            <option>Design</option>
+            <option>Marketing</option>
+            <option>Business</option>
+            <option>Writing</option>
+            <option>Career</option>
+            <option>Finance</option>
+            <option>Education</option>
+            <option>Fun & Creative</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Thumbnail Emoji (or leave blank)</label>
+          <input class="form-input" id="fEmoji" placeholder="e.g. 🤖"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Thumbnail Color</label>
+          <select class="form-select" id="fColor">
+            <option value="purple">Purple</option>
+            <option value="blue">Blue</option>
+            <option value="green">Green</option>
+            <option value="pink">Pink</option>
+            <option value="amber">Amber</option>
+            <option value="teal">Teal</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Short Description *</label>
+          <input class="form-input" id="fDesc" placeholder="What does this prompt do? (1–2 lines)"/>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Full Prompt *</label>
+          <textarea class="form-textarea" id="fPrompt" rows="5" placeholder="Paste the full AI prompt here..."></textarea>
+        </div>
+        <div class="form-group" style="align-items:flex-start;justify-content:flex-end;padding-top:8px">
+          <label class="checkbox-wrap"><input type="checkbox" id="fFeatured"/> Mark as Featured ⭐</label>
+        </div>
+        <div class="form-group" style="align-items:flex-end">
+          <button class="btn btn-accent" id="submitPromptBtn" style="width:100%;padding:11px;">Upload Prompt →</button>
+        </div>
+      </div>
+
+      <div class="admin-list">
+        <div class="admin-list-title">Manage Prompts</div>
+        <div id="adminList"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- UNLOCK MODAL -->
+<div class="modal-overlay" id="unlockModal" style="display:none">
+  <div class="modal">
+    <button class="modal-close" id="unlockClose">✕</button>
+    <div style="font-size:2rem;margin-bottom:.75rem" id="modalEmoji">🤖</div>
+    <div class="modal-title" id="modalTitle">View this prompt</div>
+    <div class="modal-sub" id="modalSub">From: <strong id="modalVideo"></strong></div>
+
+    <div id="nameStep">
+      <p style="font-size:13px;color:var(--muted);margin-bottom:12px">Enter your name to reveal the full prompt ✨</p>
+      <input class="modal-input" id="nameInput" placeholder="Your name..." maxlength="40"/>
+      <button class="btn btn-accent" id="revealBtn" style="width:100%;padding:12px;font-size:14px">Reveal Prompt →</button>
+    </div>
+
+    <div id="promptStep" style="display:none">
+      <div class="greeting" id="greetingTxt"></div>
+      <div class="prompt-box" id="promptText"></div>
+      <button class="copy-btn" id="copyBtn">Copy Prompt</button>
+      <div class="modal-insta">Found on adyaa.tech · Shared from @adyaa.tech reels</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" style="display:none"></div>
+
+<script>
+const COLORS={
+  purple:{bg:'#3b1f7a',grad:'linear-gradient(135deg,#3b1f7a,#7c3aed)'},
+  blue:{bg:'#1e3a6e',grad:'linear-gradient(135deg,#1e3a6e,#3b82f6)'},
+  green:{bg:'#064e3b',grad:'linear-gradient(135deg,#064e3b,#10b981)'},
+  pink:{bg:'#6b1544',grad:'linear-gradient(135deg,#6b1544,#ec4899)'},
+  amber:{bg:'#78350f',grad:'linear-gradient(135deg,#78350f,#f59e0b)'},
+  teal:{bg:'#134e4a',grad:'linear-gradient(135deg,#134e4a,#14b8a6)'}
+};
+
+let prompts=[
+  {id:1,videoTitle:'ChatGPT Resume Hack',category:'Career',emoji:'📄',color:'purple',desc:'Write a stunning resume in 60 seconds with this structured prompt.',prompt:'Act as a professional resume writer with 10+ years of experience. I will give you my job title, skills, and experience. Write a polished, ATS-optimized resume in reverse chronological format. Use strong action verbs, quantify achievements where possible, and tailor it for a [TARGET ROLE]. My background: [PASTE YOUR EXPERIENCE HERE].',featured:true,date:'2025-01-15',uses:847},
+  {id:2,videoTitle:'AI Email Writer',category:'Productivity',emoji:'✉️',color:'blue',desc:'Write any professional email in 10 seconds — cold outreach, follow-ups, everything.',prompt:'You are a world-class professional email writer. Write a [TYPE: cold outreach / follow-up / apology / request] email from [MY NAME] to [RECIPIENT NAME] at [COMPANY]. Context: [DESCRIBE THE SITUATION IN 1-2 SENTENCES]. Tone: [professional / friendly / urgent]. Keep it under 150 words. Add a clear subject line and strong CTA.',featured:true,date:'2025-01-13',uses:1203},
+  {id:3,videoTitle:'Instagram Caption Generator',category:'Marketing',emoji:'📸',color:'pink',desc:'Generate viral-worthy Instagram captions for any niche instantly.',prompt:'Act as a viral social media copywriter specializing in Instagram. Create 5 different caption variations for a post about [TOPIC / IMAGE DESCRIPTION]. Each caption should: use a strong hook in line 1, include relevant emojis, end with a call-to-action, and use 3-5 hashtags. Tone: [casual / inspirational / humorous / educational]. My niche: [YOUR NICHE].',featured:false,date:'2025-01-11',uses:562},
+  {id:4,videoTitle:'Python Debugger Prompt',category:'Coding',emoji:'🐍',color:'green',desc:'Instantly debug any Python code and get a clear explanation.',prompt:'You are a senior Python developer. I have a bug in my code. Analyze the following code carefully:\n\n[PASTE CODE HERE]\n\nError message: [PASTE ERROR]\n\nDo the following:\n1. Identify the exact bug and its root cause\n2. Provide the fixed code\n3. Explain what was wrong in simple terms\n4. Suggest 2 ways to prevent this bug in future.',featured:false,date:'2025-01-09',uses:389},
+  {id:5,videoTitle:'Business Idea Validator',category:'Business',emoji:'💡',color:'amber',desc:'Validate any business idea with a full market analysis in seconds.',prompt:'You are a seasoned startup consultant and market analyst. Validate the following business idea comprehensively:\n\nIdea: [DESCRIBE YOUR IDEA]\nTarget Market: [WHO ARE YOUR CUSTOMERS?]\n\nProvide: 1) Market size estimate 2) Top 3 competitors 3) Unique value proposition 4) Biggest risks 5) 3-month action plan to test the idea with under $500. Be brutally honest.',featured:true,date:'2025-01-07',uses:731},
+  {id:6,videoTitle:'Study Notes AI',category:'Education',emoji:'📚',color:'teal',desc:'Turn any topic into structured, easy-to-remember study notes.',prompt:'You are an expert educator and learning designer. Create comprehensive study notes on [TOPIC] for a [BEGINNER / INTERMEDIATE / ADVANCED] student.\n\nStructure:\n- Core concept summary (3-5 sentences)\n- 5 key points with brief explanations\n- 3 real-world examples\n- Common misconceptions\n- 5 practice questions with answers\n- Quick revision cheat sheet\n\nMake it engaging and easy to remember.',featured:false,date:'2025-01-05',uses:445},
+];
+
+let nextId=7;
+let activeFilter='all';
+let searchTerm='';
+let sortMode='newest';
+let currentPromptId=null;
+let userName=localStorage.getItem('adyaa_name')||'';
+let activeTab='library';
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.display='block';
+  setTimeout(()=>t.style.display='none',2500);
+}
+
+function formatDate(d){
+  return new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+}
+
+function getCategories(){
+  return [...new Set(prompts.map(p=>p.category))].sort();
+}
+
+function renderCatChips(){
+  const cats=getCategories();
+  const wrap=document.getElementById('catChips');
+  wrap.innerHTML=cats.map(c=>`<button class="filter-chip${activeFilter===c?' active':''}" data-filter="${c}">${c}</button>`).join('');
+  wrap.querySelectorAll('.filter-chip').forEach(b=>b.addEventListener('click',()=>{
+    activeFilter=b.dataset.filter;renderAll();
+  }));
+}
+
+function getFiltered(){
+  let list=[...prompts];
+  if(activeFilter==='featured')list=list.filter(p=>p.featured);
+  else if(activeFilter!=='all')list=list.filter(p=>p.category===activeFilter);
+  if(searchTerm){
+    const q=searchTerm.toLowerCase();
+    list=list.filter(p=>p.videoTitle.toLowerCase().includes(q)||p.category.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q)||p.prompt.toLowerCase().includes(q));
+  }
+  if(sortMode==='popular')list.sort((a,b)=>b.uses-a.uses);
+  else if(sortMode==='az')list.sort((a,b)=>a.videoTitle.localeCompare(b.videoTitle));
+  else list.sort((a,b)=>new Date(b.date)-new Date(a.date));
+  return list;
+}
+
+function renderGrid(){
+  const list=getFiltered();
+  const grid=document.getElementById('promptsGrid');
+  const empty=document.getElementById('emptyState');
+  const lbl=document.getElementById('countLabel');
+  lbl.textContent=`${list.length} prompt${list.length!==1?'s':''} found`;
+  if(!list.length){grid.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  grid.innerHTML=list.map(p=>{
+    const col=COLORS[p.color]||COLORS.purple;
+    return`<div class="prompt-card${p.featured?' featured':''}" data-id="${p.id}">
+      <div class="card-thumb" style="background:${col.grad}">
+        <div style="font-size:3rem">${p.emoji||'🤖'}</div>
+        <div class="card-thumb-overlay"></div>
+        <div class="card-badges">
+          <span class="badge badge-cat">${p.category}</span>
+          ${p.featured?'<span class="badge badge-feat">⭐ Featured</span>':''}
+          ${isNew(p.date)?'<span class="badge badge-new">New</span>':''}
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-video">▶ ${p.videoTitle}</div>
+        <div class="card-title">${p.videoTitle}</div>
+        <div class="card-desc">${p.desc}</div>
+        <div class="card-meta">
+          <span class="card-date">${formatDate(p.date)}</span>
+          <span class="card-uses">👁 ${p.uses.toLocaleString()} uses</span>
+        </div>
+      </div>
+      <div class="card-lock">🔒 Tap to unlock</div>
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.prompt-card').forEach(card=>{
+    card.addEventListener('click',()=>openUnlock(parseInt(card.dataset.id)));
+  });
+}
+
+function isNew(d){
+  return (Date.now()-new Date(d))/(1000*60*60*24)<7;
+}
+
+function renderStats(){
+  document.getElementById('statPrompts').textContent=prompts.length;
+  document.getElementById('statCats').textContent=getCategories().length;
+  document.getElementById('statUses').textContent=prompts.reduce((a,p)=>a+p.uses,0).toLocaleString();
+}
+
+function renderAll(){
+  renderStats();renderCatChips();renderGrid();renderAdmin();
+}
+
+function openUnlock(id){
+  currentPromptId=id;
+  const p=prompts.find(x=>x.id===id);if(!p)return;
+  document.getElementById('modalEmoji').textContent=p.emoji||'🤖';
+  document.getElementById('modalTitle').textContent=p.videoTitle;
+  document.getElementById('modalVideo').textContent=p.videoTitle;
+  document.getElementById('nameStep').style.display='block';
+  document.getElementById('promptStep').style.display='none';
+  document.getElementById('nameInput').value=userName||'';
+  document.getElementById('copyBtn').textContent='Copy Prompt';
+  document.getElementById('copyBtn').classList.remove('copied');
+  if(userName){showPromptDirect(p);}else{
+    document.getElementById('unlockModal').style.display='flex';
+    setTimeout(()=>document.getElementById('nameInput').focus(),100);
+  }
+}
+
+function showPromptDirect(p){
+  document.getElementById('greetingTxt').textContent=`Hey ${userName}! Here's your prompt ✨`;
+  document.getElementById('promptText').textContent=p.prompt;
+  document.getElementById('nameStep').style.display='none';
+  document.getElementById('promptStep').style.display='block';
+  document.getElementById('unlockModal').style.display='flex';
+  p.uses++;renderGrid();
+}
+
+document.getElementById('revealBtn').addEventListener('click',()=>{
+  const name=document.getElementById('nameInput').value.trim();
+  if(!name){showToast('Please enter your name first!');return;}
+  userName=name;localStorage.setItem('adyaa_name',name);
+  const p=prompts.find(x=>x.id===currentPromptId);
+  showPromptDirect(p);showToast(`Welcome, ${name}! 🎉`);
+});
+
+document.getElementById('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('revealBtn').click();});
+
+document.getElementById('unlockClose').addEventListener('click',()=>document.getElementById('unlockModal').style.display='none');
+document.getElementById('unlockModal').addEventListener('click',e=>{if(e.target===document.getElementById('unlockModal'))document.getElementById('unlockModal').style.display='none';});
+
+document.getElementById('copyBtn').addEventListener('click',()=>{
+  const p=prompts.find(x=>x.id===currentPromptId);
+  navigator.clipboard.writeText(p.prompt).then(()=>{
+    const btn=document.getElementById('copyBtn');
+    btn.textContent='✓ Copied!';btn.classList.add('copied');
+    showToast('Prompt copied to clipboard!');
+    setTimeout(()=>{btn.textContent='Copy Prompt';btn.classList.remove('copied');},2500);
+  });
+});
+
+document.getElementById('searchInput').addEventListener('input',e=>{searchTerm=e.target.value;renderGrid();});
+document.getElementById('sortSelect').addEventListener('change',e=>{sortMode=e.target.value;renderGrid();});
+document.querySelectorAll('.filter-chip[data-filter]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-chip[data-filter]').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');activeFilter=b.dataset.filter;renderGrid();
+  });
+});
+
+// TABS
+document.querySelectorAll('.nav-tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    activeTab=tab.dataset.tab;
+    document.getElementById('tabLibrary').style.display=activeTab==='library'?'block':'none';
+    document.getElementById('tabAdmin').style.display=activeTab==='admin'?'block':'none';
+    if(activeTab==='admin')renderAdmin();
+  });
+});
+
+document.getElementById('adminToggle').addEventListener('click',()=>{
+  document.querySelector('[data-tab="admin"]').click();
+});
+
+// ADMIN
+function renderAdmin(){
+  const list=document.getElementById('adminList');
+  if(!prompts.length){list.innerHTML='<p style="font-size:13px;color:var(--muted);text-align:center;padding:1rem">No prompts yet. Add your first one above!</p>';return;}
+  list.innerHTML=[...prompts].reverse().map(p=>`
+    <div class="admin-item">
+      <div class="admin-item-emoji">${p.emoji||'🤖'}</div>
+      <div class="admin-item-info">
+        <div class="admin-item-title">${p.videoTitle}</div>
+        <div class="admin-item-meta">${p.category} · ${formatDate(p.date)} · ${p.uses} uses${p.featured?' · ⭐ Featured':''}</div>
+      </div>
+      <div class="admin-item-actions">
+        <button class="icon-btn feat" title="Toggle featured" data-feat="${p.id}">⭐</button>
+        <button class="icon-btn del" title="Delete" data-del="${p.id}">🗑</button>
+      </div>
+    </div>`).join('');
+  list.querySelectorAll('[data-del]').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const id=parseInt(b.dataset.del);
+      prompts=prompts.filter(p=>p.id!==id);renderAll();showToast('Prompt deleted');
+    });
+  });
+  list.querySelectorAll('[data-feat]').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const id=parseInt(b.dataset.feat);
+      const p=prompts.find(x=>x.id===id);if(p){p.featured=!p.featured;renderAll();showToast(p.featured?'Marked as featured ⭐':'Removed from featured');}
+    });
+  });
+}
+
+document.getElementById('submitPromptBtn').addEventListener('click',()=>{
+  const vt=document.getElementById('fVideoTitle').value.trim();
+  const cat=document.getElementById('fCategory').value;
+  const desc=document.getElementById('fDesc').value.trim();
+  const prmpt=document.getElementById('fPrompt').value.trim();
+  if(!vt||!cat||!desc||!prmpt){showToast('Please fill all required fields!');return;}
+  const emoji=document.getElementById('fEmoji').value.trim()||'🤖';
+  const color=document.getElementById('fColor').value;
+  const featured=document.getElementById('fFeatured').checked;
+  prompts.push({id:nextId++,videoTitle:vt,category:cat,emoji,color,desc,prompt:prmpt,featured,date:new Date().toISOString().split('T')[0],uses:0});
+  document.getElementById('fVideoTitle').value='';document.getElementById('fCategory').value='';
+  document.getElementById('fDesc').value='';document.getElementById('fPrompt').value='';
+  document.getElementById('fEmoji').value='';document.getElementById('fFeatured').checked=false;
+  renderAll();showToast('Prompt uploaded successfully! 🚀');
+  setTimeout(()=>document.querySelector('[data-tab="library"]').click(),1200);
+});
+
+// INSTA LINK
+document.getElementById('instaBtn').addEventListener('click',()=>window.open('https://instagram.com/adyaa.tech','_blank'));
+
+renderAll();
+</script>
+</body>
+</html>
